@@ -188,4 +188,44 @@ describe("insertDemoMessages", () => {
 		);
 		expect(nullProvider.length).toBeGreaterThan(0);
 	});
+
+	const messageIds = (inserts: DbMock["inserts"]) =>
+		inserts
+			.filter((i) => (i.values as Record<string, unknown>).direction !== undefined)
+			.map((i) => (i.values as Record<string, unknown>).id as string);
+
+	it("gives every seed message a stable, unique id so re-seeding can detect it", async () => {
+		await insertDemoMessages(env, "usr_1", "org_1", mailboxMap);
+		const first = messageIds(mock.inserts);
+
+		mock = createDbMock();
+		h.db = mock.db;
+		await insertDemoMessages(env, "usr_1", "org_1", mailboxMap);
+		const second = messageIds(mock.inserts);
+
+		expect(first).toHaveLength(15);
+		expect(new Set(first).size).toBe(15);
+		expect(second).toEqual(first);
+		for (const id of first) expect(id).toMatch(/^msg_seed_[a-z0-9-]+$/);
+	});
+
+	it("inserts nothing when every seed message already exists", async () => {
+		for (let i = 0; i < 15; i++) mock.queueSelect([{ id: "msg_existing" }]);
+
+		const count = await insertDemoMessages(env, "usr_1", "org_1", mailboxMap);
+
+		expect(count).toBe(0);
+		expect(mock.inserts).toHaveLength(0);
+		expect(upsertContactFromAddress).not.toHaveBeenCalled();
+	});
+
+	it("inserts only the seed messages that are missing", async () => {
+		mock.queueSelect([{ id: "msg_existing" }]);
+
+		const count = await insertDemoMessages(env, "usr_1", "org_1", mailboxMap);
+
+		expect(count).toBe(14);
+		expect(messageIds(mock.inserts)).toHaveLength(14);
+		expect(upsertContactFromAddress).toHaveBeenCalledTimes(14);
+	});
 });

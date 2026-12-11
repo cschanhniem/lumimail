@@ -24,4 +24,10 @@ export type SeedMessageDefinition = {
 	read?: boolean;
 	minutesAgo: number;
 	providerMessageId?: string;
+	/**
+	 * Stable, unique key for this seed message. The inserted row's id is
+	 * `msg_seed_<key>`, so re-running the seed finds and skips it instead of
+	 * duplicating it.
+	 */
+	key: string;
 };

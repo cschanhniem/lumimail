@@ -33,6 +33,7 @@ Source of truth for behavior. Each follows
   [`F06-api-keys`](./specs/F06-api-keys.md),
   [`F08-webhooks`](./specs/F08-webhooks.md),
   [`F09-settings`](./specs/F09-settings.md),
+  [`F10-seed-demo-data`](./specs/F10-seed-demo-data.md),
   [`F12-multi-user-workspace`](./specs/F12-multi-user-workspace.md),
   [`F13-imap-smtp-bridge`](./specs/F13-imap-smtp-bridge.md),
   [`F19-message-search`](./specs/F19-message-search.md).
