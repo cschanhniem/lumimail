@@ -348,3 +348,32 @@ Notes:
   login, and every check is now pass/fail with no standing warning.
 - Remaining F80-adjacent lifecycle work (deliberate upload-then-promote, disposable upgrade
   rehearsal) belongs to F81 and is unaffected by this status change.
+
+### 2026-12-11 — Run the configuration contracts in CI against the committed example
+
+Type: Bug Fix
+
+Summary:
+- CI copies `wrangler.jsonc.example` to `wrangler.jsonc` before `npm run test:cov`.
+- The 2026-08-15 contract now builds the local report from the committed
+  `wrangler.jsonc.example` instead of the gitignored `wrangler.jsonc`. It asserts that every
+  check passes except `config.routes`, and that the report is ready once the example's
+  `PUBLIC_APP_URL` host is added as its custom domain.
+- A new contract in `tests/unit/wrangler-local-bindings.test.ts` asserts the CI copy step runs
+  before the tests.
+
+Reason:
+- `wrangler.jsonc` is gitignored, so CI never had one. Four test files read it, and CI on main
+  has failed since 2026-11-28.
+- The repository commits no production configuration, so no committed file can prove a real
+  custom domain. Each operator supplies their own, and `npm run doctor` checks it on their machine.
+
+Impact:
+- Tests only. No runtime or deployment change.
+
+Tests:
+- Before: with no `wrangler.jsonc`, 4 files fail (query-plans, doctor, worker-push-wiring,
+  wrangler-local-bindings), matching CI run 46105629601.
+- After: the full CI sequence passes locally with `wrangler.jsonc` copied from the example:
+  typecheck, lint (0 errors), `test:cov` 347/347 files at 100% coverage, `crap` passed.
+- Removing `d1_databases` from the example makes both rewritten doctor contracts fail.

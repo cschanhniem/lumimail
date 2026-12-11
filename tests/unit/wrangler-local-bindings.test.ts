@@ -138,4 +138,15 @@ describe("Wrangler local binding contract", () => {
 
 		expect(packageJson.scripts?.smoke).toBe("node scripts/smoke.mjs");
 	});
+
+	// wrangler.jsonc is gitignored, so CI has none of its own. The tests above that read it
+	// must see the committed example there, copied before the test run.
+	it("gives CI the committed example as wrangler.jsonc before the tests run", () => {
+		const workflow = readFileSync(resolve(process.cwd(), ".github/workflows/ci.yml"), "utf8");
+		const copyStep = workflow.indexOf("cp wrangler.jsonc.example wrangler.jsonc");
+		const testStep = workflow.indexOf("npm run test:cov");
+
+		expect(copyStep).toBeGreaterThan(-1);
+		expect(copyStep).toBeLessThan(testStep);
+	});
 });

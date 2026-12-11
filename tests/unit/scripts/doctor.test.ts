@@ -220,20 +220,36 @@ describe("buildLocalDoctorReport", () => {
 
 	// The fixture above can drift away from the deployed contract, which is exactly how
 	// the queue gate came to fail on a correct wrangler.jsonc. Build the same report from
-	// the real committed configuration so an added binding cannot pass unnoticed.
-	it("reports the committed production configuration as ready", () => {
-		const config = parseJsonc(readFileSync(resolve("wrangler.jsonc"), "utf8")) as Record<string, unknown>;
-		const packageManifest = JSON.parse(readFileSync(resolve("package.json"), "utf8"));
-		const report = buildLocalDoctorReport({
+	// the committed wrangler.jsonc.example so an added binding cannot pass unnoticed.
+	// The repository commits no production config (wrangler.jsonc is gitignored), and
+	// the example ships without a custom domain because each operator brings their own.
+	function committedExampleReport(withConfig: (config: Record<string, unknown>) => Record<string, unknown> = (c) => c) {
+		const config = parseJsonc(readFileSync(resolve("wrangler.jsonc.example"), "utf8")) as Record<string, unknown>;
+		return buildLocalDoctorReport({
 			nodeVersion: readFileSync(resolve(".nvmrc"), "utf8").trim(),
-			packageManifest,
-			config,
+			packageManifest: JSON.parse(readFileSync(resolve("package.json"), "utf8")),
+			config: withConfig(config),
 			migrationNames: readdirSync(resolve("drizzle/migrations")).filter((name) => name.endsWith(".sql")),
 			requiredPaths: {
 				"worker.entry": true,
 				"smoke.script": true,
 				"recovery.manifest": true,
 			},
+		});
+	}
+
+	it("passes every check on the committed example configuration except the operator's own custom domain", () => {
+		const report = committedExampleReport();
+
+		expect(report.checks.filter((check: { status: string }) => check.status !== "pass").map((check: { id: string }) => check.id))
+			.toEqual(["config.routes"]);
+		expect(report.ready).toBe(false);
+	});
+
+	it("reports the committed example configuration as ready once its origin has a matching custom domain", () => {
+		const report = committedExampleReport((config) => {
+			const origin = new URL((config.vars as Record<string, string>).PUBLIC_APP_URL);
+			return { ...config, routes: [{ pattern: origin.hostname, custom_domain: true }] };
 		});
 
 		expect(report.checks.filter((check: { status: string }) => check.status !== "pass")).toEqual([]);
