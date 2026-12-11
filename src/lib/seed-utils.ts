@@ -120,8 +120,19 @@ export async function insertDemoMessages(
 	const db = getDb(env);
 	const now = Date.now();
 
+	let inserted = 0;
+
 	for (const seedMessage of seedMessages) {
-		const id = newId("msg");
+		// A fixed id per seed message makes re-seeding idempotent: skip rows that
+		// already exist rather than inserting a duplicate set on every run.
+		const id = `msg_seed_${seedMessage.key}`;
+		const [existing] = await db
+			.select({ id: messages.id })
+			.from(messages)
+			.where(eq(messages.id, id))
+			.limit(1);
+		if (existing) continue;
+
 		const createdAt = new Date(now - seedMessage.minutesAgo * 60 * 1000);
 		const mailbox = mailboxMap[seedMessage.mailbox];
 
@@ -177,7 +188,8 @@ export async function insertDemoMessages(
 			address: seedMessage.direction === "inbound" ? seedMessage.fromAddr : seedMessage.toAddr,
 			source: seedMessage.direction === "inbound" ? "inbound" : "outbound",
 		});
+		inserted += 1;
 	}
 
-	return seedMessages.length;
+	return inserted;
 }

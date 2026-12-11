@@ -23,6 +23,7 @@ export const seedMailboxDefinitions: {
 
 export const seedMessages: SeedMessageDefinition[] = [
 	{
+		key: "inbox-access",
 		mailbox: "support",
 		direction: "inbound",
 		status: "received",
@@ -36,6 +37,7 @@ export const seedMessages: SeedMessageDefinition[] = [
 		providerMessageId: "<seed-inbox-access@example.test>",
 	},
 	{
+		key: "inbox-webhook",
 		mailbox: "support",
 		direction: "inbound",
 		status: "received",
@@ -49,6 +51,7 @@ export const seedMessages: SeedMessageDefinition[] = [
 		providerMessageId: "<seed-inbox-webhook@example.test>",
 	},
 	{
+		key: "inbox-invoice",
 		mailbox: "billing",
 		direction: "inbound",
 		status: "received",
@@ -62,6 +65,7 @@ export const seedMessages: SeedMessageDefinition[] = [
 		providerMessageId: "<seed-inbox-invoice@example.test>",
 	},
 	{
+		key: "sent-access",
 		mailbox: "support",
 		direction: "outbound",
 		status: "sent",
@@ -75,6 +79,7 @@ export const seedMessages: SeedMessageDefinition[] = [
 		providerMessageId: "<seed-sent-access@example.test>",
 	},
 	{
+		key: "sent-invoice",
 		mailbox: "billing",
 		direction: "outbound",
 		status: "sent",
@@ -88,6 +93,7 @@ export const seedMessages: SeedMessageDefinition[] = [
 		providerMessageId: "<seed-sent-invoice@example.test>",
 	},
 	{
+		key: "draft-webhook",
 		mailbox: "support",
 		direction: "outbound",
 		status: "draft",
@@ -100,6 +106,7 @@ export const seedMessages: SeedMessageDefinition[] = [
 		minutesAgo: 22,
 	},
 	{
+		key: "draft-renewal",
 		mailbox: "billing",
 		direction: "outbound",
 		status: "draft",
@@ -112,6 +119,7 @@ export const seedMessages: SeedMessageDefinition[] = [
 		minutesAgo: 128,
 	},
 	{
+		key: "spam-promo",
 		mailbox: "support",
 		direction: "inbound",
 		status: "spam",
@@ -125,6 +133,7 @@ export const seedMessages: SeedMessageDefinition[] = [
 		providerMessageId: "<seed-spam-promo@example.test>",
 	},
 	{
+		key: "spam-bank",
 		mailbox: "billing",
 		direction: "inbound",
 		status: "spam",
@@ -138,6 +147,7 @@ export const seedMessages: SeedMessageDefinition[] = [
 		providerMessageId: "<seed-spam-bank@example.test>",
 	},
 	{
+		key: "trash-migration",
 		mailbox: "support",
 		direction: "inbound",
 		status: "trash",
@@ -151,6 +161,7 @@ export const seedMessages: SeedMessageDefinition[] = [
 		providerMessageId: "<seed-trash-migration@example.test>",
 	},
 	{
+		key: "trash-billing",
 		mailbox: "billing",
 		direction: "outbound",
 		status: "trash",
@@ -163,6 +174,7 @@ export const seedMessages: SeedMessageDefinition[] = [
 		minutesAgo: 314,
 	},
 	{
+		key: "queued-status",
 		mailbox: "support",
 		direction: "outbound",
 		status: "queued",
@@ -175,6 +187,7 @@ export const seedMessages: SeedMessageDefinition[] = [
 		minutesAgo: 4,
 	},
 	{
+		key: "queued-receipt",
 		mailbox: "billing",
 		direction: "outbound",
 		status: "queued",
@@ -187,6 +200,7 @@ export const seedMessages: SeedMessageDefinition[] = [
 		minutesAgo: 17,
 	},
 	{
+		key: "failed-smtp",
 		mailbox: "support",
 		direction: "outbound",
 		status: "failed",
@@ -199,6 +213,7 @@ export const seedMessages: SeedMessageDefinition[] = [
 		minutesAgo: 73,
 	},
 	{
+		key: "failed-notice",
 		mailbox: "billing",
 		direction: "outbound",
 		status: "failed",
